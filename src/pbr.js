@@ -5,6 +5,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const texLoader = new THREE.TextureLoader();
 const rgbeLoader = new RGBELoader();
 const gltfLoader = new GLTFLoader();
+let assetStarted = 0, assetDone = 0;
+function assetTick(started) {
+  if (started) assetStarted++; else assetDone++;
+  window.dispatchEvent(new CustomEvent('asset-progress', { detail: { done: assetDone, total: assetStarted } }));
+}
 
 function loadTex(url, isColor, repeat) {
   return new Promise((resolve, reject) => {
@@ -92,6 +97,7 @@ export async function applyPolyHavenPBR({ mats, terrainMat, barkMats = [], onHdr
 }
 
 export function loadGlbModel(url) {
+  assetTick(true);
   return new Promise((resolve, reject) => {
     gltfLoader.load(url, (gltf) => {
       gltf.scene.traverse((obj) => {
@@ -109,7 +115,8 @@ export function loadGlbModel(url) {
           }
         }
       });
+      assetTick(false);
       resolve(gltf.scene);
-    }, undefined, reject);
+    }, undefined, (e) => { assetTick(false); reject(e); });
   });
 }

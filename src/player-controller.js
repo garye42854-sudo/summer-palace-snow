@@ -227,6 +227,45 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
   });
   window.addEventListener('mouseup', () => { dragging = false; });
   domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Touch: left joystick moves, drag on canvas looks around
+  window.__joy = { x: 0, y: 0 };
+  const joyEl = document.getElementById('joy');
+  const knob = document.getElementById('joy-knob');
+  if (joyEl && knob) {
+    let joyId = null;
+    const setKnob = (dx, dy) => { knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; };
+    joyEl.addEventListener('pointerdown', (e) => { joyId = e.pointerId; joyEl.setPointerCapture(e.pointerId); });
+    joyEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyId) return;
+      const r = joyEl.getBoundingClientRect();
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const m = Math.hypot(dx, dy), max = r.width / 2 - 8;
+      if (m > max) { dx = dx / m * max; dy = dy / m * max; }
+      window.__joy.x = dx / max; window.__joy.y = dy / max;
+      setKnob(dx, dy);
+    });
+    const endJoy = (e) => { if (e.pointerId === joyId) { joyId = null; window.__joy.x = 0; window.__joy.y = 0; setKnob(0, 0); } };
+    joyEl.addEventListener('pointerup', endJoy);
+    joyEl.addEventListener('pointercancel', endJoy);
+  }
+  let lookId = null, lookX = 0, lookY = 0;
+  domElement.style.touchAction = 'none';
+  domElement.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+  });
+  domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' || e.pointerId !== lookId) return;
+    yaw -= (e.clientX - lookX) * 0.0045;
+    pitch = Math.max(-1.32, Math.min(1.32, pitch - (e.clientY - lookY) * 0.0045));
+    lookX = e.clientX; lookY = e.clientY;
+  });
+  const endLook = (e) => { if (e.pointerId === lookId) lookId = null; };
+  domElement.addEventListener('pointerup', endLook);
+  domElement.addEventListener('pointercancel', endLook);
+  document.getElementById('touch-jump')?.addEventListener('pointerdown', () => {
+    if (grounded && !document.body.classList.contains('intro')) { vel.y = 6.2; grounded = false; }
+  });
   window.addEventListener('mousemove', (e) => {
     if (document.pointerLockElement === domElement) {
       yaw -= e.movementX * 0.0022;
@@ -239,8 +278,9 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
   });
 
   function update(dt) {
-    const fwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
-    const side = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    const joy = window.__joy || { x: 0, y: 0 };
+    const fwd = ((keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)) - joy.y;
+    const side = ((keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)) + joy.x;
     const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
     const crouch = keys.has('ControlLeft') || keys.has('KeyV');
     const speed = crouch ? 3.2 : (sprint ? 12.2 : 6.4);

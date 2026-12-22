@@ -114,9 +114,9 @@ body.photo-mode .photo-bar { display: flex; }
   position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%);
   padding: 6px 16px; border-radius: 999px; font-size: 13px; color: #ffe7b3;
   background: rgba(13, 18, 28, 0.72); border: 1px solid rgba(230, 195, 122, 0.55);
-  backdrop-filter: blur(6px); transition: opacity 0.2s ease; pointer-events: none;
+  backdrop-filter: blur(6px); transition: opacity 0.2s ease; pointer-events: auto; cursor: pointer;
 }
-.interact-prompt.hidden { opacity: 0; }
+.interact-prompt.hidden { opacity: 0; pointer-events: none; }
 
 .status-toast {
   position: fixed; left: 50%; top: 72px; transform: translateX(-50%);
@@ -202,3 +202,24 @@ body.photo-mode .status-toast { opacity: 0; }
   100% { opacity: 0; filter: blur(6px); }
 }
 body.intro .hud { opacity: 0; }
+
+.load-wrap { height: 6px; border-radius: 999px; background: rgba(255,243,214,.16); overflow: hidden; margin: 4px 0 8px; }
+.load-bar { height: 100%; width: 4%; border-radius: 999px; background: linear-gradient(90deg,#c9a35c,#e8c87e); transition: width .35s ease; }
+.load-text { font-size: 12px; color: #cbbfa5; margin-bottom: 14px; }
+.reticle { outline: 1px solid rgba(20,16,8,.55); outline-offset: 1px; }
+.touch-ui { display: none; }
+@media (pointer: coarse) {
+  .touch-ui { display: block; }
+  .controls-hint { display: none; }
+  .icon-btn { padding: 10px 12px; font-size: 15px; }
+  .pill, .lm-btn { padding: 9px 12px; }
+  .hud-top { padding-top: env(safe-area-inset-top); }
+  .hud-bottom { padding-bottom: env(safe-area-inset-bottom); }
+}
+.joy { position: fixed; left: 22px; bottom: 96px; width: 118px; height: 118px; border-radius: 50%;
+  background: rgba(16,24,38,.38); border: 1px solid rgba(255,243,214,.35); touch-action: none; z-index: 6; }
+.joy-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; border-radius: 50%;
+  transform: translate(-50%,-50%); background: rgba(255,243,214,.55); }
+.touch-btn { position: fixed; right: 24px; bottom: 96px; width: 62px; height: 62px; border-radius: 50%;
+  border: 1px solid rgba(255,243,214,.4); background: rgba(16,24,38,.45); color: #fff3d6; font-size: 15px; z-index: 6; touch-action: none; }
+.touch-act { right: 100px; bottom: 150px; width: 56px; height: 56px; }
