@@ -207,9 +207,13 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
 
   window.addEventListener('keydown', (e) => {
     keys.add(e.code);
+    if (e.repeat) return;
     if (e.code === 'Space' && grounded && !document.body.classList.contains('intro')) { vel.y = 6.2; grounded = false; }
     if (e.code === 'KeyF') throwSnowball();
   });
+  const clearKeys = () => { keys.clear(); dragging = false; };
+  window.addEventListener('blur', clearKeys);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
   domElement.addEventListener('wheel', (e) => {
     baseFov = Math.max(28, Math.min(68, baseFov + Math.sign(e.deltaY) * 3));
   }, { passive: true });

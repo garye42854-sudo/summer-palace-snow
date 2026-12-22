@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>颐和园 · 踏雪寻幽</title>
+  <meta name="description" content="Three.js 3D 冬雪颐和园交互体验：漫步冰封昆明湖、十七孔桥与佛香阁，四种天时光影、冰下锦鲤、烟花与孔明灯。" />
+  <meta name="theme-color" content="#101826" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="颐和园 · 踏雪寻幽" />
+  <meta property="og:description" content="一夜北风紧，千里雪飘时。在浏览器里漫步冬雪颐和园。" />
+  <meta property="og:url" content="https://garye42854-sudo.github.io/summer-palace-snow/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a4261f'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23fff3d6' font-family='serif'%3E%E9%A2%90%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script type="importmap">
     {
@@ -44,21 +51,21 @@
           <button class="pill" data-mood="dawn" title="快捷键 4">晨雾寒烟</button>
         </div>
         <div class="action-group">
-          <button id="btn-firework" class="icon-btn" title="燃放宫廷烟花 (G)">🎆</button>
-          <button id="btn-map" class="icon-btn" title="画卷舆图 (Tab)">🗺️</button>
-          <button id="btn-quality" class="icon-btn active" title="画质切换: 精良/流畅 (Q)">✨</button>
-          <button id="btn-view" class="icon-btn" title="第一/第三人称切换 (T / F5)">👤</button>
-          <button id="btn-lantern" class="icon-btn active" title="手提宫灯 (L)">🏮</button>
-          <button id="btn-sound" class="icon-btn" title="音效开关 (M)">🔊</button>
-          <button id="btn-photo" class="icon-btn" title="摄影模式 (P)">📷</button>
-          <button id="btn-shot" class="icon-btn" title="保存雪景截图 (C)">⬇</button>
+          <button id="btn-firework" class="icon-btn" title="燃放宫廷烟花 (G)" aria-label="燃放宫廷烟花">🎆</button>
+          <button id="btn-map" class="icon-btn" title="画卷舆图 (Tab)" aria-label="打开画卷舆图">🗺️</button>
+          <button id="btn-quality" class="icon-btn active" title="画质切换: 精良/流畅 (Q)" aria-label="画质切换">✨</button>
+          <button id="btn-view" class="icon-btn" title="第一/第三人称切换 (T)" aria-label="第一/第三人称切换">👤</button>
+          <button id="btn-lantern" class="icon-btn active" title="手提宫灯 (L)" aria-label="手提宫灯开关">🏮</button>
+          <button id="btn-sound" class="icon-btn" title="音效开关 (M)" aria-label="音效开关">🔊</button>
+          <button id="btn-photo" class="icon-btn" title="摄影模式 (P)" aria-label="摄影模式">📷</button>
+          <button id="btn-shot" class="icon-btn" title="保存雪景截图 (C)" aria-label="保存雪景截图">⬇</button>
         </div>
       </div>
     </div>
 
     <div id="reticle" class="reticle"></div>
 
-    <div id="status-toast" class="status-toast hidden"></div>
+    <div id="status-toast" class="status-toast hidden" role="status" aria-live="polite"></div>
 
     <div id="discovery-banner" class="discovery-banner hidden">
       <div class="discovery-kicker">名胜已至</div>
@@ -115,6 +122,7 @@
     </div>
   </div>
 
+  <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#101826;color:#fff3d6;font-size:16px">需要开启 JavaScript 才能踏雪入园。</div></noscript>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

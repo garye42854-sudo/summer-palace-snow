@@ -20,6 +20,7 @@ export function createInteractions({ scene, textures, audio, spectacle, promptEl
   function spawnIncense(x, y, z) {
     for (let i = 0; i < 10; i++) {
       const sp = new THREE.Sprite(smokeMatBase.clone());
+      sp.visible = false;
       sp.position.set(x + (Math.random() - 0.5) * 0.35, y + 1.45, z + (Math.random() - 0.5) * 0.35);
       sp.scale.set(0.45, 0.45, 1);
       scene.add(sp);
@@ -45,6 +46,7 @@ export function createInteractions({ scene, textures, audio, spectacle, promptEl
   }
 
   window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey) return;
     if (e.code === 'KeyE') trigger();
     if (e.code === 'KeyG') {
       audio.ensureInit();
@@ -74,6 +76,7 @@ export function createInteractions({ scene, textures, audio, spectacle, promptEl
       const p = plumes[i];
       p.age += dt;
       if (p.age < 0) continue;
+      p.sp.visible = true;
       const t = p.age / p.life;
       if (t >= 1) {
         scene.remove(p.sp);
