@@ -40,7 +40,8 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
 
   // Handheld swaying palace lantern attached to camera
   const handGroup = new THREE.Group();
-  handGroup.position.set(0.3, -0.3, -0.62);
+  handGroup.position.set(0.34, -0.36, -0.58);
+  handGroup.scale.setScalar(0.82);
   const hPole = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0x3b170e, roughness: 0.92, metalness: 0.0 }));
   hPole.position.set(0, 0.08, 0.08);
   hPole.rotation.x = 0.5;
@@ -56,7 +57,13 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
   const hLight = new THREE.PointLight(0xffa44c, 1.35, 15, 1.6);
   hLight.position.y = -0.14;
   hLight.castShadow = false;
-  hPivot.add(hBody, hCap, hLight);
+  const hGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: textures?.mistCloud || null, color: 0xffb45e, transparent: true, opacity: 0.34,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  hGlow.scale.set(0.55, 0.55, 1);
+  hGlow.position.y = -0.14;
+  hPivot.add(hBody, hCap, hLight, hGlow);
   handGroup.add(hPole, hPivot);
   camera.add(handGroup);
   scene.add(camera);
@@ -67,6 +74,8 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
   let thirdPerson = false;
   let avatarRoot = null;
   let camOrbitRad = 0;
+  let walkPhase = 0, avatarYaw = 0;
+  let lanternSwing = { x: 0, z: 0, vx: 0, vz: 0 };
   const avatarParts = {};
   const _camGoal = new THREE.Vector3();
   const _lookTarget = new THREE.Vector3();
@@ -84,9 +93,9 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
       handGroup.scale.setScalar(0.95);
     } else {
       camera.add(handGroup);
-      handGroup.position.set(0.3, -0.3, -0.62);
+      handGroup.position.set(0.34, -0.36, -0.58);
       handGroup.rotation.set(0, 0, 0);
-      handGroup.scale.setScalar(1.0);
+      handGroup.scale.setScalar(0.82);
     }
   }
 
@@ -106,6 +115,21 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
       else if (/^Chibi_LegL/i.test(n)) avatarParts.legL = o;
       else if (/^Chibi_LegR/i.test(n)) avatarParts.legR = o;
     });
+    glbScene.traverse((o) => {
+      if (o.isMesh && o.material) {
+        o.material.roughness = Math.min(o.material.roughness ?? 0.8, 0.62);
+        o.material.envMapIntensity = 0.85;
+      }
+    });
+    const blob = new THREE.Mesh(
+      new THREE.CircleGeometry(0.42, 24),
+      new THREE.MeshBasicMaterial({ color: 0x1a2436, transparent: true, opacity: 0.28, depthWrite: false }),
+    );
+    blob.rotation.x = -Math.PI / 2;
+    blob.position.y = 0.02;
+    blob.renderOrder = 1;
+    avatarRoot.add(blob);
+    avatarParts.blob = blob;
     avatarRoot.add(glbScene);
     avatarRoot.visible = thirdPerson;
     scene.add(avatarRoot);
@@ -331,10 +355,29 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
 
     if (thirdPerson && avatarRoot) {
       const moveAmt = grounded ? Math.min(1, hSpeed / 6.0) : 0.35;
-      const hop = Math.abs(Math.sin(stride)) * 0.085 * moveAmt;
-      avatarRoot.position.set(pos.x, pos.y + hop, pos.z);
+      // Walk phase tied to distance travelled: one full cycle ≈ 1.5 m of stride,
+      // so feet/body stay in sync at any speed instead of buzzing at sprint.
+      walkPhase += (grounded ? hSpeed * dt / 1.5 : dt * 0.6) * Math.PI * 2;
+      const ph = walkPhase;
+      const hop = Math.abs(Math.sin(ph)) * 0.045 * moveAmt;
+      const idleBreath = (1 - moveAmt) * Math.sin(performance.now() * 0.0016) * 0.008;
+      avatarRoot.position.set(pos.x, pos.y + hop + idleBreath, pos.z);
       avatarRoot.rotation.order = 'YXZ';
-      avatarRoot.rotation.y = yaw;
+      // Face movement direction with smoothing; fall back to camera yaw when idle.
+      const targetYaw = hSpeed > 0.4 ? Math.atan2(-vel.x, -vel.z) : yaw;
+      let dyaw = targetYaw - avatarYaw;
+      dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+      avatarYaw += dyaw * Math.min(1, dt * 10);
+      avatarRoot.rotation.y = avatarYaw;
+      // Gentle squash & stretch synced to the step, plus weight-shift sway.
+      const squash = 1 + Math.sin(ph * 2) * 0.018 * moveAmt;
+      avatarRoot.scale.set(2 - squash > 1.02 ? 1.02 : 1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+      if (avatarParts.blob) {
+        const air = Math.max(0, Math.min(1, (pos.y - getGroundHeight(pos.x, pos.z, pos.y)) / 1.2));
+        avatarParts.blob.material.opacity = 0.28 * (1 - air * 0.65);
+        const bs = 1 + air * 0.5;
+        avatarParts.blob.scale.set(bs, bs, 1);
+      }
       if (avatarParts.legL) {
         const sw = Math.sin(stride * 1.0) * 0.48 * moveAmt;
         avatarParts.legL.rotation.x = sw;
@@ -345,9 +388,10 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
         if (avatarParts.head) avatarParts.head.rotation.x = pitch * 0.25;
         avatarRoot.rotation.z = 0; avatarRoot.rotation.x = 0;
       } else {
-        // Playful bouncy Q-version waddle sway & sprint lean for sculpted Pop Mart chibi mesh
-        avatarRoot.rotation.z = Math.sin(stride) * 0.065 * moveAmt;
-        avatarRoot.rotation.x = -Math.min(0.14, hSpeed * 0.014);
+        // Single-mesh chibi: weight shift side to side + slight forward lean,
+        // counter-rotation so it reads as walking, not sliding on ice.
+        avatarRoot.rotation.z = Math.sin(ph) * 0.045 * moveAmt;
+        avatarRoot.rotation.x = Math.min(0.10, hSpeed * 0.011) + Math.sin(ph * 2) * 0.012 * moveAmt;
       }
       // Trailing over-the-shoulder 3rd-person camera kept safely above terrain/snow
       const dist = 3.2;
@@ -377,9 +421,21 @@ export function createPlayerController(camera, scene, domElement, audio, collisi
     }
 
     if (lanternOn) {
+      // Pendulum: spring toward rest + damping, kicked by turning and footsteps.
       const yawVel = (yaw - prevYaw) / Math.max(dt, 0.001);
-      hPivot.rotation.z += (Math.max(-0.28, Math.min(0.28, yawVel * 0.04)) + Math.sin(stride) * 0.05 - hPivot.rotation.z) * Math.min(1, dt * 8);
-      hPivot.rotation.x += (Math.min(0.25, hSpeed * 0.018) - hPivot.rotation.x) * Math.min(1, dt * 8);
+      const stepKick = grounded && hSpeed > 0.7 ? Math.sin(walkPhase) * 0.55 * Math.min(1, hSpeed / 6) : 0;
+      const ax = -lanternSwing.x * 26 - lanternSwing.vx * 3.2 + Math.min(0.22, hSpeed * 0.016) * 26 * 0.12 + stepKick;
+      const az = -lanternSwing.z * 26 - lanternSwing.vz * 3.2 + Math.max(-0.3, Math.min(0.3, yawVel * 0.05)) * 26 * 0.12;
+      lanternSwing.vx += ax * dt; lanternSwing.vz += az * dt;
+      lanternSwing.x += lanternSwing.vx * dt; lanternSwing.z += lanternSwing.vz * dt;
+      hPivot.rotation.x = lanternSwing.x;
+      hPivot.rotation.z = lanternSwing.z;
+      const flicker = 1 + Math.sin(performance.now() * 0.011) * 0.05 + Math.sin(performance.now() * 0.023 + 1.7) * 0.04;
+      hLight.intensity = 1.35 * flicker;
+      if (hGlow) hGlow.material.opacity = 0.32 * flicker;
+      if (!thirdPerson) {
+        handGroup.position.y = -0.36 + Math.sin(walkPhase * 2) * 0.008 * Math.min(1, hSpeed / 6);
+      }
     }
     prevYaw = yaw;
 
