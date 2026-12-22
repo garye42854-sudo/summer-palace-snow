@@ -79,7 +79,7 @@ export function createWinterLakeShader() {
         vec2 warped = wp * 0.085 + vec2(fbm(wp * 0.14)) * 0.42;
         float c1 = 1.0 - smoothstep(0.0, 0.024, voronoiCrack(warped));
         float c2 = 1.0 - smoothstep(0.0, 0.018, voronoiCrack(warped * 2.1 + 3.7));
-        float crack = (c1 * 0.75 + c2 * 0.35) * (1.0 - snowMask) * smoothstep(135.0, 12.0, dist);
+        float crack = (c1 * 0.75 + c2 * 0.35) * (1.0 - snowMask) * (1.0 - smoothstep(12.0, 135.0, dist));
 
         // Subsurface jade-cyan thickness tint near wind-scoured ice zones (V4: richer optical depth)
         vec3 jadeTint = vec3(0.06, 0.24, 0.30);

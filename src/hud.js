@@ -182,6 +182,8 @@ export function createHud({ env, player, audio, renderer, domElement }) {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
     if (e.code === 'Digit1') selectMood('dusk');
     if (e.code === 'Digit2') selectMood('sunny');
     if (e.code === 'Digit3') selectMood('blizzard');
@@ -194,7 +196,7 @@ export function createHud({ env, player, audio, renderer, domElement }) {
       btnQuality?.classList.toggle('active', !!hi);
       showToast(hi ? '画质：精良光影' : '画质：流畅性能');
     }
-    if (e.code === 'KeyT' || e.code === 'F5') {
+    if (e.code === 'KeyT') {
       e.preventDefault();
       const tp = player.toggleThirdPerson();
       btnView?.classList.toggle('active', tp);

@@ -4,7 +4,7 @@ export function createMinimap({ canvas, modal, onTeleport, getDiscovered }) {
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const toX = (x) => ((x + 115) / 245) * W;
-  const toY = (z) => ((z + 92) / 172) * H;
+  const toY = (z) => ((z + 112) / 184) * H; // covers player z range -112..72
   let open = false;
 
   function toggle(force) {

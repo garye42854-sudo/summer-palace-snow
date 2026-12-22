@@ -20,7 +20,21 @@ import { applyPolyHavenPBR, loadGlbModel } from './pbr.js';
 
 const wrap = document.getElementById('canvas-wrap');
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+} catch (err) {
+  document.getElementById('welcome-overlay')?.insertAdjacentHTML('beforeend',
+    '<div style="position:absolute;inset:auto 16px 16px 16px;padding:14px 18px;border-radius:12px;background:rgba(60,10,10,.92);color:#ffe9e9;font-size:14px;line-height:1.7">当前浏览器无法创建 WebGL 上下文，雪景渲染不出来。请换用最新版 Chrome / Edge，或在浏览器设置里开启硬件加速后刷新。</div>');
+  throw err;
+}
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  const tip = document.createElement('div');
+  tip.textContent = '显卡上下文已丢失（常见于显存不足或驱动重置），请刷新页面；若反复出现，按 Q 切到流畅画质。';
+  tip.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;padding:12px 20px;border-radius:12px;background:rgba(60,10,10,.92);color:#ffe9e9;font-size:14px';
+  document.body.appendChild(tip);
+});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -294,7 +308,7 @@ function toggleQuality() {
 }
 hud.bindActions({
   onFirework: () => { audio.ensureInit(); spectacle.burst(); },
-  onToggleMap: (f) => minimap.toggle(f),
+  onToggleMap: (f) => { const open = minimap.toggle(f); if (open && document.pointerLockElement) document.exitPointerLock?.(); return open; },
   onToggleQuality: toggleQuality,
 });
 
