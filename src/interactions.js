@@ -45,6 +45,8 @@ export function createInteractions({ scene, textures, audio, spectacle, promptEl
     }
   }
 
+  promptEl?.addEventListener('click', trigger);
+  document.getElementById('touch-act')?.addEventListener('pointerdown', trigger);
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey) return;
     if (e.code === 'KeyE') trigger();

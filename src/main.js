@@ -19,6 +19,15 @@ import { createHud } from './hud.js';
 import { applyPolyHavenPBR, loadGlbModel } from './pbr.js';
 
 const wrap = document.getElementById('canvas-wrap');
+window.addEventListener('asset-progress', (e) => {
+  const { done, total } = e.detail;
+  const bar = document.getElementById('load-bar');
+  const text = document.getElementById('load-text');
+  if (!bar || !text || !total) return;
+  const pct = Math.min(100, Math.round((done / total) * 100));
+  bar.style.width = `${Math.max(4, pct)}%`;
+  text.textContent = pct >= 100 ? '雪已铺好，模型就绪' : `正在铺雪… 模型 ${done}/${total}`;
+});
 
 let renderer;
 try {
