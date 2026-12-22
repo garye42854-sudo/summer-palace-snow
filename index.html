@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>颐和园 · 踏雪寻幽</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div id="hud" class="hud">
+    <div class="hud-top">
+      <div class="brand-card">
+        <div class="brand-seal">颐</div>
+        <div>
+          <h1 class="brand-title">颐和园 · 踏雪寻幽</h1>
+          <div class="brand-sub">
+            <span id="explore-count">探索 0/6</span>
+            <span class="dot">·</span>
+            <span id="surface-tag">御堤雪阶</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="compass-wrap" aria-label="罗盘">
+        <div class="compass-center-mark"></div>
+        <div id="compass-track" class="compass-track"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="mood-group" role="group" aria-label="雪景天时">
+          <button class="pill active" data-mood="dusk" title="快捷键 1">雪落宫灯</button>
+          <button class="pill" data-mood="sunny" title="快捷键 2">晴雪初霁</button>
+          <button class="pill" data-mood="blizzard" title="快捷键 3">风雪夜游</button>
+          <button class="pill" data-mood="dawn" title="快捷键 4">晨雾寒烟</button>
+        </div>
+        <div class="action-group">
+          <button id="btn-firework" class="icon-btn" title="燃放宫廷烟花 (G)">🎆</button>
+          <button id="btn-map" class="icon-btn" title="画卷舆图 (Tab)">🗺️</button>
+          <button id="btn-quality" class="icon-btn active" title="画质切换: 精良/流畅 (Q)">✨</button>
+          <button id="btn-view" class="icon-btn" title="第一/第三人称切换 (T / F5)">👤</button>
+          <button id="btn-lantern" class="icon-btn active" title="手提宫灯 (L)">🏮</button>
+          <button id="btn-sound" class="icon-btn" title="音效开关 (M)">🔊</button>
+          <button id="btn-photo" class="icon-btn" title="摄影模式 (P)">📷</button>
+          <button id="btn-shot" class="icon-btn" title="保存雪景截图 (C)">⬇</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reticle" class="reticle"></div>
+
+    <div id="status-toast" class="status-toast hidden"></div>
+
+    <div id="discovery-banner" class="discovery-banner hidden">
+      <div class="discovery-kicker">名胜已至</div>
+      <div id="discovery-name" class="discovery-name">十七孔桥</div>
+      <div id="discovery-sub" class="discovery-sub">踏雪长虹卧昆明</div>
+    </div>
+
+    <div id="interact-prompt" class="interact-prompt hidden">[E] 敬香祈福</div>
+
+    <div class="hud-bottom">
+      <nav class="landmark-bar" aria-label="快捷传送">
+        <button class="lm-btn active" data-lm="terrace">红墙御堤</button>
+        <button class="lm-btn" data-lm="bridge17">十七孔桥</button>
+        <button class="lm-btn" data-lm="foxiaoge">佛香阁</button>
+        <button class="lm-btn" data-lm="corridor">长廊雪檐</button>
+        <button class="lm-btn" data-lm="jadebridge">玉带桥</button>
+        <button class="lm-btn" data-lm="marbleboat">清晏舫</button>
+      </nav>
+      <div class="controls-hint">
+        WASD 漫步 · Shift 疾行 · V 蹲姿 · T 第三人称 · 滚轮变焦 · E 交互 · G 烟花 · Tab 舆图 · L 宫灯 · P 摄影 · Q 画质
+      </div>
+    </div>
+  </div>
+
+  <div id="photo-bar" class="photo-bar">
+    <label>焦距 <input id="photo-fov" type="range" min="28" max="72" value="62" /></label>
+    <label><input id="photo-wm" type="checkbox" checked /> 印章水印</label>
+    <button id="photo-save" class="pill active">保存雪景</button>
+    <button id="photo-exit" class="pill">退出 (P)</button>
+  </div>
+
+  <div id="map-modal" class="map-modal hidden">
+    <div class="map-card">
+      <div class="map-header">
+        <span>昆明湖冬雪舆图 · 点击名胜传送</span>
+        <button id="map-close" class="pill">关闭 (Tab)</button>
+      </div>
+      <canvas id="minimap-canvas" width="520" height="360"></canvas>
+    </div>
+  </div>
+
+  <div id="title-card" class="title-card">
+    <div class="tc-main">颐和园</div>
+    <div class="tc-sub">一夜北风紧 · 千里雪飘时</div>
+  </div>
+
+  <div id="welcome-overlay" class="welcome-overlay">
+    <div class="welcome-card">
+      <div class="welcome-seal">皇家雪苑</div>
+      <h2>颐和园 · 踏雪寻幽</h2>
+      <p>漫步冰封昆明湖畔，穿过十七孔桥长虹，登临万寿山佛香阁俯瞰雪覆京华。</p>
+      <button id="enter-btn" class="enter-btn">点击踏雪入园</button>
+      <div class="welcome-tip">支持鼠标拖拽或锁定视角环顾 · 随时点击底部名胜御风传送</div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
